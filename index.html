@@ -594,6 +594,28 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 .lk{border:1px solid var(--line);background:#fff;border-radius:999px;width:28px;height:22px;font-size:12px;cursor:pointer;line-height:1;padding:0}
 .lk:hover{border-color:var(--ink)}.lk.on{background:var(--ink);border-color:var(--ink)}
 .tsel.locked input{border-color:var(--ink);box-shadow:0 0 0 3px #14161b14}
+/* ===== pruébala sobre tu diseño ===== */
+.pz{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}@media(max-width:960px){.pz{grid-template-columns:1fr}}
+.pzbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;margin:0 0 12px}
+.pzbar #pzText{flex:1 1 180px;min-width:140px}
+.pzc input{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;padding:2px;background:#fff;cursor:pointer}
+.pzr{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.pzr input{width:90px;accent-color:var(--ink)}
+#pzStyle button{min-width:34px}
+.pzstage{position:relative;width:100%;max-height:70vh;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -34px #0006,inset 0 0 0 1px #0000000f;user-select:none;touch-action:none}
+.pzstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pzl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.05;cursor:move;padding:4px 8px;border-radius:6px;outline:1px dashed transparent}
+.pzl:hover{outline-color:#3346f080}.pzl.act{outline:1.5px dashed #3346f0}
+.pzfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.pzfoot .sp{flex:1}#pzCur{font-size:14px;color:var(--mute)}#pzCur b{color:var(--ink);font:700 16px var(--hd)}
+#pzCands{margin-top:18px;display:grid;gap:10px}.pzcg{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+.pzcand{flex:none;width:246px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;display:grid;gap:6px}
+.pzmini{width:230px;overflow:hidden;border-radius:10px;position:relative}.pzmini>div{transform-origin:0 0;position:absolute;left:0;top:0;box-shadow:none!important;border-radius:0!important;max-height:none!important}
+.pzmini .pzl{outline:none!important}.pzcf{display:flex;justify-content:space-between;align-items:center;font-size:13px}.pzcf b{font:700 13px var(--hd)}
+.pzcf button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;font-size:11px;cursor:pointer;margin-left:3px}
+.pzlist{margin:0;padding:12px;display:grid;gap:8px;position:sticky;top:96px}.pzlist input,.pzlist select{width:100%}
+.pzfl{max-height:min(560px,62vh);overflow:auto;border-radius:12px;outline:none;display:grid;gap:2px;align-content:start}
+.pzf{display:grid;gap:1px;padding:8px 10px;border-radius:10px;cursor:pointer}.pzf:hover{background:var(--soft)}.pzf.on{background:var(--ink);color:#fff}
+.pzfn{font-size:11px;color:var(--mute)}.pzf.on .pzfn{color:#b9bdc6}.pzfs{font-size:24px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pzfl:focus-visible{box-shadow:0 0 0 3px #3346f040}.pzmore{padding:10px;color:var(--mute);font-size:12px;text-align:center}.pzk{color:var(--mute);font-size:11.5px;text-align:center}
 </style>
 </head>
 <body>
@@ -872,6 +894,32 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
     </div>
   </div>
   <div id="fdRes" class="hidden"><div class="fdrh"><b id="fdRT"></b><span class="fdalso">Compruébalo también en: <a href="https://www.myfonts.com/pages/whatthefont" target="_blank" rel="noopener">WhatTheFont ↗</a> <a href="https://www.fontsquirrel.com/matcherator" target="_blank" rel="noopener">Matcherator ↗</a> <a href="https://www.fontspring.com/matcherator" target="_blank" rel="noopener">Fontspring ↗</a></span></div><div id="fdGrid"></div></div>
+
+  <h2>Pruébala sobre tu diseño</h2>
+  <p class="sdesc">Como al elegir tipografía en Illustrator: sube tu logo, boceto o foto, escribe el texto, colócalo donde quieras y ve pasando fuentes (con las flechas ↑ ↓) hasta dar con la buena. Así solo descargas la que vas a usar.</p>
+  <div class="pz">
+    <div class="pzmain">
+      <div class="card pzbar">
+        <label class="btn" style="cursor:pointer">🖼 Subir imagen<input type="file" id="pzFile" accept="image/*" hidden></label>
+        <div class="seg" id="pzLayers"><button data-l="0" class="on">Texto 1</button><button data-l="1">Texto 2</button></div>
+        <input type="text" id="pzText" placeholder="Escribe el texto">
+        <label class="pzc" title="Color del texto"><input type="color" id="pzCol" value="#14161b"></label>
+        <label class="pzr">Tamaño<input type="range" id="pzSize" min="12" max="260" value="96"></label>
+        <label class="pzr">Espaciado<input type="range" id="pzTrack" min="-10" max="60" value="0"></label>
+        <div class="seg" id="pzStyle"><button data-s="b" title="Negrita"><b>B</b></button><button data-s="i" title="Cursiva"><i>I</i></button><button data-s="u" title="Mayúsculas">AA</button></div>
+        <label class="pzc" title="Fondo si no subes imagen"><input type="color" id="pzBg" value="#f4efe8"></label>
+      </div>
+      <div class="pzstage" id="pzStage"><img id="pzImg" alt=""><div class="pzl" data-l="0">Roadie</div><div class="pzl" data-l="1">Cerámica artesanal</div></div>
+      <div class="pzfoot"><span id="pzCur"></span><span class="sp"></span><button class="btn" id="pzStar">☆ Añadir a candidatas</button><a class="btn pri" id="pzDl" target="_blank" rel="noopener">⬇ Descargar esta fuente</a><button class="btn" id="pzPng">Exportar imagen</button></div>
+      <div id="pzCands" class="hidden"><div class="mklab">Candidatas — compáralas en tu diseño</div><div class="pzcg" id="pzCg"></div></div>
+    </div>
+    <aside class="card pzlist">
+      <input type="text" id="pzQ" placeholder="Buscar fuente…">
+      <select id="pzCat"><option value="">Todas las categorías</option></select>
+      <div class="pzfl" id="pzFl" tabindex="0"></div>
+      <small class="pzk">↑ ↓ para pasar de fuente · clic para elegir</small>
+    </aside>
+  </div>
 
   <h2>Prueba tu palabra</h2>
   <p class="sdesc">Escribe la palabra o nombre de marca y compárala en muchas fuentes a la vez. Clic en «Título» o «Texto» para llevarla al combinador.</p>
@@ -1627,9 +1675,58 @@ function fdShow(R,text,partial){const top=R.slice(0,12),b=top[0]?top[0].s:1;
     <div class="fdcf"><small>${CAT[r.f.cat]}${r.w>=600?' · negrita':''} · ${r.f.src==='g'?'Google Fonts':'Fontshare'}</small><span><button class="btn sm" data-fh="${r.f.n}">Títulos</button><button class="btn sm" data-fb="${r.f.n}">Texto</button><a class="btn sm" target="_blank" rel="noopener" href="${r.f.src==='g'?'https://fonts.google.com/specimen/'+r.f.n.replace(/ /g,'+'):'https://www.fontshare.com/fonts/'+r.f.slug}">Ver ↗</a></span></div></div>`}).join('')}
 $('#fdGrid').onclick=e=>{const h=e.target.dataset.fh,b=e.target.dataset.fb;if(!h&&!b)return;$(h?'#fH':'#fB').value=h||b;renderFont();toast((h||b)+' → '+(h?'títulos':'texto'));scrollTo({top:$('#tab-tipo').offsetTop,behavior:'smooth'})};
 
+/* ---- pruébala sobre tu diseño ---- */
+const PZ={img:null,act:0,L:[{t:'Roadie',f:'Playfair Display',size:96,col:'#14161b',tr:0,b:false,i:false,u:false,x:.5,y:.42},{t:'Cerámica artesanal',f:'Source Sans 3',size:28,col:'#14161b',tr:12,b:false,i:false,u:true,x:.5,y:.62}],list:[],idx:-1,cands:[],shown:0};
+function pzApply(){const st=$('#pzStage');$('#pzImg').style.display=PZ.img?'block':'none';st.style.background=PZ.img?'#e9e6e0':$('#pzBg').value;st.classList.toggle('noimg',!PZ.img);st.style.aspectRatio=PZ.img?`${PZ.img.naturalWidth}/${PZ.img.naturalHeight}`:'16/9';
+  const k=st.clientWidth/1000;
+  st.querySelectorAll('.pzl').forEach(el=>{const L=PZ.L[+el.dataset.l],f=BYN[L.f.toLowerCase()];if(f)ensureFont(f);
+    el.textContent=L.t;Object.assign(el.style,{fontFamily:`'${L.f}',system-ui`,fontSize:L.size*k+'px',color:L.col,letterSpacing:L.tr/100+'em',fontWeight:L.b&&f?(wBold(f)||700):(f?wReg(f):400),fontStyle:L.i?'italic':'normal',textTransform:L.u?'uppercase':'none',left:L.x*100+'%',top:L.y*100+'%'});
+    el.classList.toggle('act',+el.dataset.l===PZ.act);el.style.display=L.t?'':'none'});
+  const L=PZ.L[PZ.act],f=BYN[L.f.toLowerCase()];
+  $('#pzText').value=L.t;$('#pzCol').value=L.col;$('#pzSize').value=L.size;$('#pzTrack').value=L.tr;
+  $('#pzStyle').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!L[b.dataset.s]));
+  $('#pzLayers').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.l===PZ.act));
+  $('#pzCur').innerHTML=f?`<b>${f.n}</b> · ${CAT[f.cat]} · ${f.src==='g'?'Google Fonts':f.src==='f'?'Fontshare':'tu archivo'}${f.it?'':' · <span title="Esta fuente no tiene cursiva real">sin cursiva real</span>'}`:'';
+  const dl=$('#pzDl');if(f&&f.src!=='l'){dl.href=f.src==='g'?'https://fonts.google.com/specimen/'+f.n.replace(/ /g,'+'):'https://www.fontshare.com/fonts/'+f.slug;dl.classList.remove('hidden')}else dl.classList.add('hidden');
+  const inC=PZ.cands.some(c=>c.f===L.f&&c.l===PZ.act);$('#pzStar').textContent=inC?'★ En candidatas':'☆ Añadir a candidatas';
+  document.querySelectorAll('#pzFl .pzf').forEach(r=>r.classList.toggle('on',r.dataset.n===L.f));pzCands()}
+function pzListBuild(){const q=$('#pzQ').value.trim().toLowerCase(),c=$('#pzCat').value;PZ.list=ALL.filter(f=>(!c||f.cat===c)&&(!q||f.n.toLowerCase().includes(q)));PZ.shown=0;$('#pzFl').innerHTML='';pzListMore()}
+const pzIO=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;pzIO.unobserve(en.target);if(en.target.id==='pzMore'){en.target.remove();pzListMore();return}const f=BYN[en.target.dataset.n.toLowerCase()];if(f)ensureFont(f)}),{root:null,rootMargin:'200px'});
+function pzListMore(){const L=PZ.list.slice(PZ.shown,PZ.shown+40);PZ.shown+=L.length;const t=(PZ.L[PZ.act].t||'Aa').slice(0,24);
+  $('#pzFl').insertAdjacentHTML('beforeend',L.map(f=>`<div class="pzf${f.n===PZ.L[PZ.act].f?' on':''}" data-n="${f.n}"><span class="pzfn">${f.n}</span><span class="pzfs" style="font-family:'${f.n}',system-ui">${esc(t)}</span></div>`).join('')+(PZ.shown<PZ.list.length?'<div id="pzMore" class="pzmore">Cargando más…</div>':''));
+  $('#pzFl').querySelectorAll('.pzf:not([data-o]),#pzMore').forEach(e=>{e.dataset.o=1;pzIO.observe(e)})}
+function pzSet(n){PZ.L[PZ.act].f=n;pzApply();const r=$('#pzFl').querySelector(`[data-n="${CSS.escape(n)}"]`);if(r)r.scrollIntoView({block:'nearest'})}
+$('#pzFl').onclick=e=>{const r=e.target.closest('.pzf');if(r){pzSet(r.dataset.n);$('#pzFl').focus()}};
+$('#pzFl').onkeydown=e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();let i=PZ.list.findIndex(f=>f.n===PZ.L[PZ.act].f);i=Math.max(0,Math.min(PZ.list.length-1,i+(e.key==='ArrowDown'?1:-1)));
+  while(i>=PZ.shown&&PZ.shown<PZ.list.length)pzListMore();pzSet(PZ.list[i].n)};
+let pzT;$('#pzQ').oninput=()=>{clearTimeout(pzT);pzT=setTimeout(pzListBuild,200)};$('#pzCat').innerHTML+=Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('#pzCat').onchange=pzListBuild;
+$('#pzText').oninput=()=>{PZ.L[PZ.act].t=$('#pzText').value;pzApply();const t=(PZ.L[PZ.act].t||'Aa').slice(0,24);document.querySelectorAll('#pzFl .pzfs').forEach(s=>s.textContent=t)};
+$('#pzCol').oninput=()=>{PZ.L[PZ.act].col=$('#pzCol').value;pzApply()};$('#pzSize').oninput=()=>{PZ.L[PZ.act].size=+$('#pzSize').value;pzApply()};$('#pzTrack').oninput=()=>{PZ.L[PZ.act].tr=+$('#pzTrack').value;pzApply()};
+$('#pzBg').oninput=pzApply;
+$('#pzStyle').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const L=PZ.L[PZ.act];L[b.dataset.s]=!L[b.dataset.s];pzApply()};
+$('#pzLayers').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;PZ.act=+b.dataset.l;pzApply();pzListBuild()};
+$('#pzFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);$('#pzImg').onload=()=>{PZ.img=$('#pzImg');pzApply()};$('#pzImg').src=u};
+// arrastrar capas
+(function(){let d=null;const st=$('#pzStage');st.addEventListener('pointerdown',e=>{const el=e.target.closest('.pzl');if(!el)return;PZ.act=+el.dataset.l;const r=st.getBoundingClientRect(),L=PZ.L[PZ.act];d={dx:e.clientX-(r.left+L.x*r.width),dy:e.clientY-(r.top+L.y*r.height)};st.setPointerCapture(e.pointerId);pzApply();pzListBuild();e.preventDefault()});
+  st.addEventListener('pointermove',e=>{if(!d)return;const r=st.getBoundingClientRect(),L=PZ.L[PZ.act];L.x=Math.max(0,Math.min(1,(e.clientX-d.dx-r.left)/r.width));L.y=Math.max(0,Math.min(1,(e.clientY-d.dy-r.top)/r.height));pzApply()});
+  st.addEventListener('pointerup',()=>d=null);addEventListener('resize',()=>{if(!$('#tab-tipo').classList.contains('hidden'))pzApply()})})();
+// candidatas
+$('#pzStar').onclick=()=>{const L=PZ.L[PZ.act],i=PZ.cands.findIndex(c=>c.f===L.f&&c.l===PZ.act);if(i>=0)PZ.cands.splice(i,1);else PZ.cands.push({f:L.f,l:PZ.act});pzApply()};
+function pzCands(){$('#pzCands').classList.toggle('hidden',!PZ.cands.length);if(!PZ.cands.length)return;const st=$('#pzStage');
+  $('#pzCg').innerHTML=PZ.cands.map((c,i)=>{const cl=st.cloneNode(true);cl.removeAttribute('id');cl.querySelector('img')?.removeAttribute('id');const el=cl.querySelector(`.pzl[data-l="${c.l}"]`);el.style.fontFamily=`'${c.f}',system-ui`;cl.querySelectorAll('.pzl').forEach(x=>x.classList.remove('act'));
+    return`<div class="pzcand" data-i="${i}"><div class="pzmini">${cl.outerHTML}</div><div class="pzcf"><b>${c.f}</b><span><button data-use="${i}">Usar</button><button data-x="${i}">✕</button></span></div></div>`}).join('');
+  $('#pzCg').querySelectorAll('.pzmini>div').forEach(m=>{const s=230/st.clientWidth;m.style.width=st.clientWidth+'px';m.style.height=st.clientHeight+'px';m.style.transform=`scale(${s})`;m.parentNode.style.height=st.clientHeight*s+'px'})}
+$('#pzCg').onclick=e=>{const u=e.target.dataset.use,x=e.target.dataset.x;if(u!=null){const c=PZ.cands[+u];PZ.act=c.l;pzSet(c.f)}if(x!=null){PZ.cands.splice(+x,1);pzApply()}};
+// exportar PNG
+$('#pzPng').onclick=async()=>{const st=$('#pzStage'),W=st.clientWidth,H=st.clientHeight,sc=2,c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const x=c.getContext('2d');x.scale(sc,sc);
+  if(PZ.img){x.fillStyle='#e9e6e0';x.fillRect(0,0,W,H);const im=PZ.img,r=Math.min(W/im.naturalWidth,H/im.naturalHeight);x.drawImage(im,(W-im.naturalWidth*r)/2,(H-im.naturalHeight*r)/2,im.naturalWidth*r,im.naturalHeight*r)}else{x.fillStyle=$('#pzBg').value;x.fillRect(0,0,W,H)}
+  await document.fonts.ready;st.querySelectorAll('.pzl').forEach(el=>{if(el.style.display==='none')return;const cs=getComputedStyle(el),L=PZ.L[+el.dataset.l];x.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;x.fillStyle=L.col;x.textAlign='center';x.textBaseline='middle';try{x.letterSpacing=cs.letterSpacing}catch(_){}x.fillText(L.u?L.t.toUpperCase():L.t,L.x*W,L.y*H)});
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='prueba-tipografia.png';a.click()};
+function pzInit(){if(PZ.ok)return;PZ.ok=1;pzListBuild();pzApply()}
+
 let fInit=false;
 function initTipo(){if(fInit)return;fInit=true;let p=['Playfair Display','Source Sans 3'];try{p=JSON.parse(localStorage.getItem('fpair'))||p}catch(e){}
-  $('#fH').value=p[0];$('#fB').value=p[1];renderCards(true);renderFont();renderWT(true)}
+  $('#fH').value=p[0];$('#fB').value=p[1];renderCards(true);renderFont();renderWT(true);setTimeout(pzInit,50)}
 
 /* ===================== UX ===================== */
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600)}
