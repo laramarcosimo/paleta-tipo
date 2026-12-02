@@ -587,6 +587,13 @@ details.mx{background:#ffffffb3;border:1px solid var(--line);border-radius:20px;
 .fdtxt{font-size:40px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 2px}
 .fdcf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.fdcf small{color:var(--mute);font-size:12px}.fdcf span{display:flex;gap:4px}.btn.sm{padding:5px 10px;font-size:12px}
 nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+/* desplegable por encima del ejemplo + candados */
+.tbar{position:relative;z-index:30}
+.mkside{z-index:6}
+.tlab{display:flex;align-items:center;gap:6px}
+.lk{border:1px solid var(--line);background:#fff;border-radius:999px;width:28px;height:22px;font-size:12px;cursor:pointer;line-height:1;padding:0}
+.lk:hover{border-color:var(--ink)}.lk.on{background:var(--ink);border-color:var(--ink)}
+.tsel.locked input{border-color:var(--ink);box-shadow:0 0 0 3px #14161b14}
 </style>
 </head>
 <body>
@@ -814,9 +821,9 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
   <p class="lead">Elige una fuente para títulos y otra para texto entre <b id="fCount"></b> fuentes gratuitas. Cada fuente se mide de verdad (altura de x, anchura, contraste de trazo…) para decirte si combinan y por qué.</p>
 
   <div class="card tbar">
-    <div class="tsel"><span class="tlab">Títulos</span><input type="text" id="fH" autocomplete="off"></div>
+    <div class="tsel"><span class="tlab">Títulos <button class="lk" data-lk="H" title="Bloquear: «Aleatorio» no la cambiará y buscará una pareja que combine">🔓</button></span><input type="text" id="fH" autocomplete="off"></div>
     <button class="btn swapb" id="fSwap" title="Intercambiar">⇄</button>
-    <div class="tsel"><span class="tlab">Texto</span><input type="text" id="fB" autocomplete="off"></div>
+    <div class="tsel"><span class="tlab">Texto <button class="lk" data-lk="B" title="Bloquear: «Aleatorio» no la cambiará y buscará una pareja que combine">🔓</button></span><input type="text" id="fB" autocomplete="off"></div>
     <div class="tact"><button class="btn" id="fRand">🎲 Aleatorio</button><label class="btn" style="cursor:pointer">⬆ Subir fuente<input type="file" id="fUp" accept=".ttf,.otf,.woff,.woff2" multiple hidden></label></div>
   </div>
   <datalist id="fList"></datalist>
@@ -1482,7 +1489,21 @@ combo('#fH');combo('#fB');
 /* ---- controles ---- */
 
 $('#fSwap').onclick=()=>{const a=$('#fH').value;$('#fH').value=$('#fB').value;$('#fB').value=a;renderFont()};
-$('#fRand').onclick=()=>{const p=ALL.slice(0,400);$('#fH').value=p[Math.random()*p.length|0].n;$('#fB').value=bodyPool[Math.random()*bodyPool.length|0].n;renderFont()};
+const LK={H:false,B:false};
+document.querySelectorAll('.lk').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.lk;LK[k]=!LK[k];b.textContent=LK[k]?'🔒':'🔓';b.classList.toggle('on',LK[k]);$('#f'+k).closest('.tsel').classList.toggle('locked',LK[k]);toast(LK[k]?(k==='H'?'Títulos':'Texto')+' bloqueado: «Aleatorio» buscará fuentes que combinen':'Desbloqueado')});
+// aleatorio inteligente: si hay una fuente bloqueada, prueba candidatas al azar, las mide y elige entre las que mejor combinan
+const pick=(a,n)=>{const c=[...a],o=[];while(o.length<n&&c.length)o.push(c.splice(Math.random()*c.length|0,1)[0]);return o};
+$('#fRand').onclick=async()=>{if(LK.H&&LK.B){toast('Las dos están bloqueadas: desbloquea una para generar');return}
+  const b=$('#fRand');b.disabled=true;b.textContent='🎲 Buscando…';
+  try{let H=getF('#fH'),B=getF('#fB');
+    if(!LK.H&&!LK.B){H=pick(ALL.slice(0,400).filter(f=>f.cat!=='mono'),1)[0];$('#fH').value=H.n}
+    const lockedH=LK.H||!LK.B,base=lockedH?H:B,mb=await getM(base);
+    const pool=lockedH?bodyPool.filter(f=>f!==base):headPool.filter(f=>f!==base);const cand=pick(pool,24);
+    const ms=await Promise.all(cand.map(getM));
+    const sc=cand.map((f,i)=>ms[i]?{f,s:lockedH?evalPair(base,f,mb,ms[i]).s:evalPair(f,base,ms[i],mb).s}:null).filter(Boolean).filter(x=>x.f.n!==$(lockedH?'#fB':'#fH').value).sort((a,b)=>b.s-a.s);
+    const good=sc.filter(x=>x.s>=75).slice(0,5),ch=(good.length?good:sc.slice(0,3))[Math.random()*Math.min(good.length||3,sc.length)|0];
+    if(ch){$(lockedH?'#fB':'#fH').value=ch.f.n}await renderFont();
+  }finally{b.disabled=false;b.textContent='🎲 Aleatorio'}};
 $('#fUp').onchange=async e=>{
   for(const file of e.target.files){
     const n=file.name.replace(/\.(ttf|otf|woff2?)$/i,'').replace(/[-_]+/g,' ').trim();
