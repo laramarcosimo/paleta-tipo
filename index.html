@@ -570,6 +570,23 @@ details.mx{background:#ffffffb3;border:1px solid var(--line);border-radius:20px;
 .ents{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.ents a{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-size:13px}.ents a.ex{border-color:var(--bad);background:#fff5f4}.ents small{color:var(--mute)}
 .exsm{font-size:13px!important;color:var(--mute)!important}.exload{color:var(--mute)}.exok{color:var(--ok)!important;font-size:13px!important}
 .lgwhy{margin-top:20px;padding:18px 22px}.lgwhy summary{cursor:pointer;font:700 16px var(--hd)}.lgwhy2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:14px;font-size:14px}@media(max-width:800px){.lgwhy2{grid-template-columns:1fr}}.lgwhy ul{padding-left:18px;margin:6px 0 12px;display:grid;gap:5px}
+/* ===== identificar tipografía ===== */
+.fid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}@media(max-width:900px){.fid{grid-template-columns:1fr}}
+.fidimg,.fidctl{margin:0}.fidctl{display:grid;gap:16px;align-content:start}
+.fiddrop{min-height:260px}#fdDropIn{display:grid;gap:8px;justify-items:center;color:var(--mute);font-size:14px}#fdDropIn b{font:800 22px var(--hd);color:var(--ink)}
+.fdwrap{position:relative;display:inline-block;max-width:100%;cursor:crosshair;touch-action:none}#fdCv{display:block;max-width:100%;border-radius:12px;box-shadow:inset 0 0 0 1px #0001}
+#fdSel{position:absolute;border:2px solid #3346f0;background:#3346f01a;border-radius:4px;pointer-events:none;box-shadow:0 0 0 9999px #0000002e}
+.fdhint{font-size:13px;color:var(--mute);margin:10px 0}.fdcrop{display:grid;gap:6px}#fdCrop{width:100%;max-width:384px;height:auto;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);background:#fff;image-rendering:pixelated}
+#fdProg{display:grid;gap:6px}#fdProg .bar i{background:var(--acc);transition:width .2s}#fdProg small{color:var(--mute)}
+.fdnote{font-size:12.5px;color:var(--mute);margin:0}
+#fdRes{margin-top:20px}.fdrh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}.fdrh b{font:800 20px var(--hd)}.fdalso{font-size:13px;color:var(--mute)}.fdalso a{margin-left:8px}
+#fdGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.fdc{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:10px}.fdc.first{border:2px solid var(--ok)}
+.fdch{display:flex;justify-content:space-between;align-items:center;gap:8px}.fdch b{font:700 16px var(--hd)}
+.fdcmp{display:grid;gap:6px}.fdcmp img{width:100%;height:58px;object-fit:contain;object-position:left;background:var(--soft);border-radius:8px}
+.fdtxt{font-size:40px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 2px}
+.fdcf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.fdcf small{color:var(--mute);font-size:12px}.fdcf span{display:flex;gap:4px}.btn.sm{padding:5px 10px;font-size:12px}
+nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -828,6 +845,26 @@ details.mx{background:#ffffffb3;border:1px solid var(--line);border-radius:20px;
       <div class="scroll"><table class="tbl" id="fMetrics"></table></div></div>
     <div style="min-width:0"><h3 class="mh">Qué transmite cada una</h3><div id="fMoods"></div></div>
   </div>
+
+  <h2>Identifica una tipografía</h2>
+  <p class="sdesc">Sube una imagen con texto (un cartel, un logo, una captura), escribe exactamente lo que pone y buscaré entre las fuentes gratuitas las que más se parecen, comparando la forma real de las letras.</p>
+  <div class="fid">
+    <div class="card fidimg">
+      <label class="drop fiddrop" id="fdDrop"><input type="file" id="fdFile" accept="image/*" hidden><div id="fdDropIn"><b>Arrastra la imagen</b><span>o haz clic · también puedes pegarla con Ctrl+V</span></div></label>
+      <div id="fdStage" class="hidden"><div class="fdwrap" id="fdWrap"><canvas id="fdCv"></canvas><div id="fdSel"></div></div>
+        <p class="fdhint">Arrastra sobre la imagen para <b>recuadrar solo una palabra o línea</b>. Cuanto más ajustado, mejor resultado. <button class="btn sm" id="fdReset">Usar toda la imagen</button> <label class="btn sm" style="cursor:pointer">Cambiar imagen<input type="file" id="fdFile2" accept="image/*" hidden></label></p>
+        <div class="fdcrop"><span class="mklab">Lo que voy a comparar</span><canvas id="fdCrop"></canvas></div></div>
+    </div>
+    <div class="card fidctl">
+      <div class="lgf"><span class="mklab">Texto exacto del recuadro</span><input type="text" id="fdText" placeholder="Respeta mayúsculas y minúsculas: p. ej. Calet"></div>
+      <div class="lgf"><span class="mklab">Tipo de letra (si lo sabes)</span><select id="fdCat"><option value="">No lo sé, busca en todas</option><option value="serif">Serif (con remates)</option><option value="sans">Sans serif (sin remates)</option><option value="slab">Slab (remates rectos)</option><option value="display">Display / decorativa</option><option value="script">Manuscrita / script</option><option value="mono">Monoespaciada</option></select></div>
+      <div class="lgf"><span class="mklab">Cuántas fuentes comparar</span><div class="seg" id="fdN"><button data-n="200">200 · rápido</button><button data-n="500" class="on">500</button><button data-n="1700">Todas · lento</button></div></div>
+      <button class="btn pri big" id="fdGo" disabled>Buscar tipografías parecidas</button>
+      <div id="fdProg" class="hidden"><div class="bar"><i id="fdBar"></i></div><small id="fdPT"></small></div>
+      <p class="fdnote">Busca entre fuentes gratuitas (Google Fonts y Fontshare). Si la de la imagen es de pago, como Helvetica o Futura, te mostrará la alternativa gratuita más parecida.</p>
+    </div>
+  </div>
+  <div id="fdRes" class="hidden"><div class="fdrh"><b id="fdRT"></b><span class="fdalso">Compruébalo también en: <a href="https://www.myfonts.com/pages/whatthefont" target="_blank" rel="noopener">WhatTheFont ↗</a> <a href="https://www.fontsquirrel.com/matcherator" target="_blank" rel="noopener">Matcherator ↗</a> <a href="https://www.fontspring.com/matcherator" target="_blank" rel="noopener">Fontspring ↗</a></span></div><div id="fdGrid"></div></div>
 
   <h2>Prueba tu palabra</h2>
   <p class="sdesc">Escribe la palabra o nombre de marca y compárala en muchas fuentes a la vez. Clic en «Título» o «Texto» para llevarla al combinador.</p>
@@ -1511,6 +1548,64 @@ function applySpec(t){const s=$('#spec'),btn=s.querySelector('span.sb[style*="pa
   else{const dk=pal.reduce((a,b)=>lum(a)<lum(b)?a:b),lt=pal.reduce((a,b)=>lum(a)>lum(b)?a:b),pr=[...pal].filter(c=>c!==dk&&c!==lt).sort((a,b)=>hsl(b)[1]-hsl(a)[1])[0]||dk;
     const bt=[lt,'#FFFFFF',dk].reduce((x,y)=>ratio(pr,y)>ratio(pr,x)?y:x);let bb=pr;if(ratio(bb,bt)<4.5)bb=(fixColor(bb,bt,4.5)||{c:dk}).c;
     s.style.background=lt;s.style.color=dk;if(btn){btn.style.background=bb;btn.style.color=bt}}}
+/* ---- identificar tipografía desde imagen ---- */
+const FD={img:null,sel:null,crop:null,run:0};const FW=192,FH=48;
+function fdLoad(file){if(!file||!/^image\//.test(file.type)){toast('Sube una imagen');return}const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{FD.img=im;FD.sel=null;$('#fdDrop').classList.add('hidden');$('#fdStage').classList.remove('hidden');fdDraw();fdPrep();fdOk()};im.onerror=()=>toast('No se pudo leer la imagen');im.src=u}
+function fdDraw(){const c=$('#fdCv'),im=FD.img,sc=Math.min(1,900/im.naturalWidth);c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);FD.sc=sc;fdSelBox()}
+function fdSelBox(){const s=FD.sel,b=$('#fdSel'),c=$('#fdCv');if(!s){b.style.display='none';return}const k=c.clientWidth/c.width;Object.assign(b.style,{display:'block',left:s.x*k+'px',top:s.y*k+'px',width:s.w*k+'px',height:s.h*k+'px'})}
+(function(){let st=null;const c=$('#fdCv');const pos=e=>{const r=c.getBoundingClientRect();return[Math.max(0,Math.min(c.width,(e.clientX-r.left)/r.width*c.width)),Math.max(0,Math.min(c.height,(e.clientY-r.top)/r.height*c.height))]};
+  c.addEventListener('pointerdown',e=>{st=pos(e);c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(!st)return;const p=pos(e);FD.sel={x:Math.min(st[0],p[0]),y:Math.min(st[1],p[1]),w:Math.abs(p[0]-st[0]),h:Math.abs(p[1]-st[1])};fdSelBox()});
+  c.addEventListener('pointerup',()=>{st=null;if(FD.sel&&(FD.sel.w<8||FD.sel.h<6))FD.sel=null;fdSelBox();fdPrep()});
+  addEventListener('resize',fdSelBox)})();
+// binariza (Otsu), detecta si la tinta es oscura o clara y recorta al texto
+function fdPrep(){const c=$('#fdCv'),s=FD.sel||{x:0,y:0,w:c.width,h:c.height};const sc=1/FD.sc;
+  const W=Math.max(4,Math.round(s.w*sc)),H=Math.max(4,Math.round(s.h*sc)),k=Math.min(1,700/W),w=Math.max(4,Math.round(W*k)),h=Math.max(4,Math.round(H*k));
+  const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(FD.img,s.x*sc,s.y*sc,W,H,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h),hist=new Array(256).fill(0);for(let p=0;p<w*h;p++){const v=Math.round(.2126*d[p*4]+.7152*d[p*4+1]+.0722*d[p*4+2]);g[p]=v;hist[v]++}
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=128;for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=w*h-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;th=i}}
+  let dark=0;for(let p=0;p<w*h;p++)if(g[p]<=th)dark++;const inkDark=dark<w*h/2;
+  const m=new Uint8Array(w*h);for(let p=0;p<w*h;p++)m[p]=inkDark?(g[p]<=th?1:0):(g[p]>th?1:0);
+  FD.crop=fdNorm(m,w,h);const o=$('#fdCrop');o.width=FW*2;o.height=FH*2;const ox=o.getContext('2d');const id=ox.createImageData(FW,FH);FD.crop.v.forEach((v,i)=>{const q=255-v*255;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=q;id.data[i*4+3]=255});
+  const tc=document.createElement('canvas');tc.width=FW;tc.height=FH;tc.getContext('2d').putImageData(id,0,0);ox.imageSmoothingEnabled=false;ox.drawImage(tc,0,0,FW*2,FH*2)}
+// recorta la tinta, normaliza a 192x48 con suavizado y calcula proporción y densidad
+function fdNorm(m,w,h){let x0=w,y0=h,x1=-1,y1=-1,n=0;const rows=new Array(h).fill(0),cols=new Array(w).fill(0);for(let p=0;p<w*h;p++)if(m[p]){rows[(p/w)|0]++;cols[p%w]++;n++}
+  const minR=Math.max(1,w*0.004),minC=Math.max(1,h*0.01);for(let y=0;y<h;y++)if(rows[y]>=minR){if(y<y0)y0=y;y1=y}for(let x=0;x<w;x++)if(cols[x]>=minC){if(x<x0)x0=x;x1=x}
+  if(x1<0||y1<0)return{v:new Float32Array(FW*FH),ar:1,ink:0,empty:true};const bw=x1-x0+1,bh=y1-y0+1;
+  const t=document.createElement('canvas');t.width=bw;t.height=bh;const tx=t.getContext('2d');const id=tx.createImageData(bw,bh);let ink=0;
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){if(m[(y+y0)*w+x+x0]){const i=(y*bw+x)*4;id.data[i+3]=255;ink++}}tx.putImageData(id,0,0);
+  const o=document.createElement('canvas');o.width=FW;o.height=FH;const ox=o.getContext('2d',{willReadFrequently:true});ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.filter='blur(0.7px)';ox.drawImage(t,0,0,FW,FH);
+  const dd=ox.getImageData(0,0,FW,FH).data,v=new Float32Array(FW*FH);for(let i=0;i<FW*FH;i++)v[i]=dd[i*4+3]/255;return{v,ar:bw/bh,ink:ink/(bw*bh)}}
+const rc=document.createElement('canvas');rc.width=1400;rc.height=220;const rx=rc.getContext('2d',{willReadFrequently:true});
+function fdRender(f,text,wt){rx.clearRect(0,0,1400,220);rx.fillStyle='#000';rx.font=`${wt} 120px "${f.n}"`;rx.textBaseline='alphabetic';let tw=rx.measureText(text).width;let sz=120;if(tw>1300){sz=Math.floor(120*1300/tw);rx.font=`${wt} ${sz}px "${f.n}"`}rx.fillText(text,40,160);
+  const d=rx.getImageData(0,0,1400,220).data,m=new Uint8Array(1400*220);for(let p=0;p<1400*220;p++)m[p]=d[p*4+3]>110?1:0;return fdNorm(m,1400,220)}
+function fdSim(a,b){let mn=0,mx=0;for(let i=0;i<a.v.length;i++){const p=a.v[i],q=b.v[i];mn+=Math.min(p,q);mx+=Math.max(p,q)}const J=mx?mn/mx:0;
+  const arS=Math.exp(-Math.abs(Math.log(a.ar/b.ar))*3),inkS=Math.exp(-Math.abs(a.ink-b.ink)*6);return .62*J+.23*arS+.15*inkS}
+function fdOk(){$('#fdGo').disabled=!(FD.img&&$('#fdText').value.trim())}
+$('#fdText').oninput=fdOk;
+$('#fdN').onclick=e=>{if(e.target.dataset.n)$('#fdN').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===e.target))};
+$('#fdReset').onclick=()=>{FD.sel=null;fdSelBox();fdPrep()};
+[$('#fdFile'),$('#fdFile2')].forEach(i=>i.onchange=e=>fdLoad(e.target.files[0]));
+['dragenter','dragover'].forEach(ev=>$('#fdDrop').addEventListener(ev,e=>{e.preventDefault();$('#fdDrop').classList.add('over')}));
+['dragleave','drop'].forEach(ev=>$('#fdDrop').addEventListener(ev,e=>{e.preventDefault();$('#fdDrop').classList.remove('over')}));
+$('#fdDrop').addEventListener('drop',e=>fdLoad(e.dataTransfer.files[0]));
+document.addEventListener('paste',e=>{if($('#tab-tipo').classList.contains('hidden'))return;if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!(e.clipboardData.items[0]||{}).type?.startsWith('image/'))return;const it=[...((e.clipboardData||{}).items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();fdLoad(it.getAsFile())}});
+$('#fdGo').onclick=async()=>{const text=$('#fdText').value.trim();if(!text||!FD.crop)return;if(FD.crop.empty){toast('No encuentro texto en el recuadro');return}
+  const run=++FD.run,N=+$('#fdN .on').dataset.n,cat=$('#fdCat').value;const pool=ALL.filter(f=>(!cat||f.cat===cat)&&f.src!=='l').slice(0,N);
+  const R=[];$('#fdProg').classList.remove('hidden');$('#fdRes').classList.remove('hidden');$('#fdGo').disabled=true;
+  for(let i=0;i<pool.length;i+=16){if(run!==FD.run)return;const part=pool.slice(i,i+16);const oks=await Promise.all(part.map(ensureFont));
+    for(const[j,f]of part.entries()){if(!oks[j])continue;const ws=[wReg(f)];if(wBold(f))ws.push(wBold(f));let best=null;
+      for(const w of ws){const r=fdRender(f,text,w);if(r.empty)continue;const s=fdSim(FD.crop,r);if(!best||s>best.s)best={f,w,s}}if(best)R.push(best)}
+    R.sort((a,b)=>b.s-a.s);const done=Math.min(pool.length,i+16);$('#fdBar').style.width=done/pool.length*100+'%';$('#fdPT').textContent=`Comparadas ${done} de ${pool.length} fuentes…`;fdShow(R,text,done<pool.length)}
+  $('#fdPT').textContent=R.length?`Listo: ${R.length} fuentes comparadas.`:'No se pudieron cargar las fuentes: comprueba tu conexión a internet.';$('#fdGo').disabled=false};
+function fdShow(R,text,partial){const top=R.slice(0,12),b=top[0]?top[0].s:1;
+  $('#fdRT').textContent=partial?'Resultados provisionales (sigue buscando)…':`Las ${top.length} más parecidas`;
+  $('#fdGrid').innerHTML=top.map((r,i)=>{const pct=Math.round(r.s*100),lvl=r.s>.8?'ok':r.s>.68?'warn':'bad';return`<div class="fdc${i===0?' first':''}"><div class="fdch"><b>${i+1}. ${r.f.n}</b><span class="tag ${lvl}">${pct}% parecida</span></div>
+    <div class="fdcmp"><img src="${$('#fdCrop').toDataURL()}" alt="Tu imagen"><div class="fdtxt" style="font-family:'${r.f.n}';font-weight:${r.w}">${esc(text)}</div></div>
+    <div class="fdcf"><small>${CAT[r.f.cat]}${r.w>=600?' · negrita':''} · ${r.f.src==='g'?'Google Fonts':'Fontshare'}</small><span><button class="btn sm" data-fh="${r.f.n}">Títulos</button><button class="btn sm" data-fb="${r.f.n}">Texto</button><a class="btn sm" target="_blank" rel="noopener" href="${r.f.src==='g'?'https://fonts.google.com/specimen/'+r.f.n.replace(/ /g,'+'):'https://www.fontshare.com/fonts/'+r.f.slug}">Ver ↗</a></span></div></div>`}).join('')}
+$('#fdGrid').onclick=e=>{const h=e.target.dataset.fh,b=e.target.dataset.fb;if(!h&&!b)return;$(h?'#fH':'#fB').value=h||b;renderFont();toast((h||b)+' → '+(h?'títulos':'texto'));scrollTo({top:$('#tab-tipo').offsetTop,behavior:'smooth'})};
+
 let fInit=false;
 function initTipo(){if(fInit)return;fInit=true;let p=['Playfair Display','Source Sans 3'];try{p=JSON.parse(localStorage.getItem('fpair'))||p}catch(e){}
   $('#fH').value=p[0];$('#fB').value=p[1];renderCards(true);renderFont();renderWT(true)}
