@@ -616,6 +616,17 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 .pzf{display:grid;gap:1px;padding:8px 10px;border-radius:10px;cursor:pointer}.pzf:hover{background:var(--soft)}.pzf.on{background:var(--ink);color:#fff}
 .pzfn{font-size:11px;color:var(--mute)}.pzf.on .pzfn{color:#b9bdc6}.pzfs{font-size:24px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pzfl:focus-visible{box-shadow:0 0 0 3px #3346f040}.pzmore{padding:10px;color:var(--mute);font-size:12px;text-align:center}.pzk{color:var(--mute);font-size:11.5px;text-align:center}
+/* recomendaciones por dibujo */
+.pzrecb{width:100%;margin-top:14px;background:linear-gradient(135deg,#14161b,#2b2f3a);color:#fff;border:0}
+.pzrecb:hover{background:linear-gradient(135deg,#2b2f3a,#3a3f4d)}
+#pzRec{margin-top:14px;display:grid;gap:14px}.recin{margin:0;display:grid;gap:10px}.rtags span{font-size:13px;padding:4px 12px}
+.rprog{display:grid;gap:4px}.rprog .bar i{background:var(--acc)}.rprog small{color:var(--mute);font-size:12px}
+.recgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.recc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:6px;align-content:start}
+.rech{display:flex;justify-content:space-between;align-items:center;gap:6px}.rech b{font:700 14px var(--hd)}
+.recs{font-size:34px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.recsub{color:var(--mute);font-size:12px}
+.recc ul{margin:2px 0;padding-left:16px;font-size:12.5px;color:#4d525c;display:grid;gap:2px}.recpair{font-size:12px;color:var(--mute)}
+.reca{display:flex;gap:6px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -911,6 +922,8 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
       </div>
       <div class="pzstage" id="pzStage"><img id="pzImg" alt=""><div class="pzl" data-l="0">Roadie</div><div class="pzl" data-l="1">Cerámica artesanal</div></div>
       <div class="pzfoot"><span id="pzCur"></span><span class="sp"></span><button class="btn" id="pzStar">☆ Añadir a candidatas</button><a class="btn pri" id="pzDl" target="_blank" rel="noopener">⬇ Descargar esta fuente</a><button class="btn" id="pzPng">Exportar imagen</button></div>
+      <button class="btn big pzrecb" id="pzRecBtn">✨ Recomiéndame tipografías para este dibujo</button>
+      <div id="pzRec" class="hidden"></div>
       <div id="pzCands" class="hidden"><div class="mklab">Candidatas — compáralas en tu diseño</div><div class="pzcg" id="pzCg"></div></div>
     </div>
     <aside class="card pzlist">
@@ -2303,6 +2316,78 @@ async function autoCheck(){const n=$('#lgName').value.trim();const box=$('#exAut
    ${ents.length?`<div class="ents">${ents.slice(0,6).map(e=>`<a href="${e.u}" target="_blank" rel="noopener" class="${e.exact?'ex':''}"><b>${esc(e.l)}</b><small>${esc(e.d||'sin descripción')}</small></a>`).join('')}</div>`:'<p class="exok">Ninguna coincidencia.</p>'}
    <div class="mklab">Wikipedia en español</div><p class="exsm">${hits==null?'No se pudo consultar.':hits?`${hits} artículo${hits>1?'s':''} mencionan «${esc(n)}».`:'Ningún artículo lo menciona.'}</p>
    <p class="exsm">Comprobado en tiempo real. Esto revisa el <b>nombre</b>; los registros oficiales de marcas y la búsqueda por imagen no ofrecen acceso automático gratuito, así que esos pasos están abajo para hacerlos en un clic.</p>`}
+
+/* ---- recomendar tipografías según el dibujo ---- */
+function drawFeatures(img){
+  const sv=LG.img;LG.img=img;let R;try{R=lgAnalyze()}finally{LG.img=sv}if(R.error)return R;
+  const{W,H,mask,x0,y0,bw,bh}=R;
+  // grosor de trazo con transformada de distancia (chaflán 3-4)
+  const D=new Float32Array(W*H);for(let p=0;p<W*H;p++)D[p]=mask[p]?1e6:0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(!D[p])continue;let v=D[p];if(x>0)v=Math.min(v,D[p-1]+3);if(y>0){v=Math.min(v,D[p-W]+3);if(x>0)v=Math.min(v,D[p-W-1]+4);if(x<W-1)v=Math.min(v,D[p-W+1]+4)}if(x===0||y===0||x===W-1||y===H-1)v=Math.min(v,3);D[p]=v}
+  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const p=y*W+x;if(!D[p])continue;let v=D[p];if(x<W-1)v=Math.min(v,D[p+1]+3);if(y<H-1){v=Math.min(v,D[p+W]+3);if(x<W-1)v=Math.min(v,D[p+W+1]+4);if(x>0)v=Math.min(v,D[p+W-1]+4)}D[p]=v}
+  const ridge=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const p=y*W+x,v=D[p];if(!v)continue;if(v>=D[p-1]&&v>=D[p+1]&&v>=D[p-W]&&v>=D[p+W])ridge.push(v/3)}
+  const mean=ridge.reduce((a,b)=>a+b,0)/Math.max(1,ridge.length),sd=Math.sqrt(ridge.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,ridge.length));
+  ridge.sort((a,b)=>a-b);const q=k=>ridge[Math.min(ridge.length-1,Math.floor(ridge.length*k))]||0;const thick=Math.min(1,mean*2/Math.max(bw,bh)*6),cv=q(.5)?(q(.9)-q(.1))/(2*q(.5)):0;
+  // orientación de bordes: rectos (0/90°) vs curvos/diagonales
+  let ax=0,tot=0,per=0;for(let y=Math.max(1,y0);y<Math.min(H-1,y0+bh);y++)for(let x=Math.max(1,x0);x<Math.min(W-1,x0+bw);x++){const p=y*W+x;
+    const gx=mask[p+1]-mask[p-1]+(mask[p-W+1]-mask[p-W-1]+mask[p+W+1]-mask[p+W-1])*.5,gy=mask[p+W]-mask[p-W]+(mask[p+W-1]-mask[p-W-1]+mask[p+W+1]-mask[p-W+1])*.5;
+    if(Math.hypot(gx,gy)<.5)continue;tot++;if(mask[p])per++;let a=Math.abs(Math.atan2(gy,gx)*180/Math.PI)%90;if(a<8||a>82)ax++}
+  const axisFrac=tot?ax/tot:.3,round=Math.max(0,Math.min(1,(0.62-axisFrac)/0.42));
+  // irregularidad del contorno: cuánto cambia la forma al suavizarla (bordes temblorosos = hecho a mano)
+  const bl=new Float32Array(W*H),rr=3;{const tmp=new Float32Array(W*H);for(let y=0;y<H;y++){let s=0;for(let x=-rr;x<W;x++){if(x+rr<W)s+=mask[y*W+x+rr];if(x-rr-1>=0)s-=mask[y*W+x-rr-1];if(x>=0)tmp[y*W+x]=s/(2*rr+1)}}for(let x=0;x<W;x++){let s=0;for(let y=-rr;y<H;y++){if(y+rr<H)s+=tmp[(y+rr)*W+x];if(y-rr-1>=0)s-=tmp[(y-rr-1)*W+x];if(y>=0)bl[y*W+x]=s/(2*rr+1)}}}
+  let diff=0;for(let p=0;p<W*H;p++)if((bl[p]>.5?1:0)!==mask[p])diff++;const rough=Math.min(1,Math.max(0,(diff/Math.max(1,per)-0.35)/0.9));
+  const main=R.cols.filter(o=>o.pct>=.08),sat=main.length?main.reduce((a,o)=>a+hsl(o.c)[1]*o.pct,0)/main.reduce((a,o)=>a+o.pct,0):0;
+  const fams=main.map(o=>cname(o.c)),cmoods=[...new Set(fams.flatMap(f=>COLMOOD[f]||[]))];
+  const warm=main.filter(o=>{const[h,s]=hsl(o.c);return s>.2&&(h<70||h>300)}).length,cool=main.filter(o=>{const[h,s]=hsl(o.c);return s>.2&&h>=150&&h<=270}).length;
+  return{R,round,thick,cv,rough,sym:R.sym,sat,fams,cmoods,warm,cool,comps:R.comps}}
+function drawTarget(F){
+  const t={r:.88+F.round*.15,c:1.1+Math.min(1,F.cv*1.6)*3,dn:.22+F.thick*.3,cat:{}};
+  const add=(k,v)=>t.cat[k]=(t.cat[k]||0)+v;
+  if(F.rough>.45&&F.round>.4)add('script',14);if(F.rough>.45)add('display',6);
+  if(F.round>.6&&F.cv<.28){add('geométrica',14);add('redondeada',8)}
+  if(F.round<.35&&F.thick>.5){add('slab',12);add('condensada',8);add('display',6)}
+  if(F.round<.35&&F.thick<=.5)add('grotesca',10);
+  if(F.cv>.3&&F.sym>.7){add('didona (alto contraste)',14);add('transicional',6)}
+  if(F.cv>.3&&F.rough>.3)add('caligráfica formal',12);if(F.cv>.3&&F.round>.5&&F.sym<.7){add('script',12);add('caligráfica formal',8);add('manuscrita informal',8)}
+  if(F.cv<.28&&F.round>=.35&&F.round<=.6)add('humanista',10);
+  if(F.sat>.65)add('display',6);
+  return t}
+function drawTags(F){const T=[];T.push(F.round>.6?'Formas redondeadas':F.round<.35?'Formas rectas y angulosas':'Mezcla de curvas y rectas');
+  T.push(F.thick>.6?'Trazo grueso y contundente':F.thick<.3?'Trazo fino y ligero':'Trazo de grosor medio');
+  T.push(F.cv>.3?'Trazo con contraste (grueso-fino)':'Trazo uniforme (monolínea)');
+  if(F.rough>.45)T.push('Aspecto orgánico o hecho a mano');else if(F.sym>.85)T.push('Muy simétrico y ordenado');
+  if(F.sat>.65)T.push('Colores vivos');else if(F.sat<.25)T.push('Colores sobrios');
+  if(F.warm>F.cool)T.push('Paleta cálida');else if(F.cool>F.warm)T.push('Paleta fría');return T}
+function fontFit(f,m,F,t){const s=sub(f,m),md=moods(f,m,s);let sc=100,why=[];
+  const dr=Math.abs(m.r-t.r),dc=Math.abs(m.c-t.c),dd=Math.abs(m.dn-t.dn);sc-=dr*160+dc*9+dd*120;
+  if(dr<.05)why.push(F.round>.6?'curvas tan redondas como tu dibujo':F.round<.35?'formas firmes como tu dibujo':'curvas equilibradas como tu dibujo');
+  if(dc<.6)why.push(F.cv>.3?'mismo contraste grueso-fino':'trazo uniforme, igual que el dibujo');
+  if(dd<.06)why.push(F.thick>.6?'peso visual contundente':F.thick<.3?'peso ligero a juego':'peso visual parecido');
+  const bonus=(t.cat[s]||0)+(t.cat[f.cat]||0);if(bonus){sc+=bonus;why.unshift('estilo '+s+' que encaja con el dibujo')}
+  const share=md.filter(x=>F.cmoods.some(c=>c.slice(0,5)===x.slice(0,5)));if(share.length){sc+=5;why.push('transmite «'+share[0]+'», igual que tus colores')}
+  if(Math.abs(formality(md)-formality(F.cmoods.filter(c=>FORMAL[c]!==undefined)))>1.3)sc-=10;
+  if(f.cat==='mono')sc-=15;return{s:Math.max(0,Math.min(100,Math.round(sc))),why:why.slice(0,3),sub:s}}
+let recRun=0;
+async function recommendFonts(){if(!PZ.img){toast('Primero sube tu dibujo o logo');return}const run=++recRun,box=$('#pzRec');box.classList.remove('hidden');
+  const F=drawFeatures(PZ.img);if(F.error){box.innerHTML=`<p class="exneed">${F.error}</p>`;return}const t=drawTarget(F);
+  box.innerHTML=`<div class="card recin"><div class="mklab">Lo que veo en tu dibujo</div><div class="mood rtags">${drawTags(F).map(x=>`<span>${x}</span>`).join('')}</div><div class="rprog"><div class="bar"><i id="recBar"></i></div><small id="recPT">Midiendo fuentes…</small></div></div><div id="recGrid" class="recgrid"></div>`;
+  const pool=ALL.filter(f=>f.cat!=='mono'&&f.src!=='l').slice(0,180),res=[];
+  for(let i=0;i<pool.length;i+=15){if(run!==recRun)return;const part=pool.slice(i,i+15),ms=await Promise.all(part.map(getM));
+    part.forEach((f,j)=>{if(ms[j])res.push({f,m:ms[j],...fontFit(f,ms[j],F,t)})});res.sort((a,b)=>b.s-a.s);
+    $('#recBar').style.width=Math.min(100,(i+15)/pool.length*100)+'%';$('#recPT').textContent=`Comparadas ${Math.min(pool.length,i+15)} de ${pool.length} fuentes populares…`;recShow(res)}
+  $('#recPT').textContent='Listo. Pulsa «Probar» para verla en tu diseño.';
+  // pareja de texto para las 4 primeras
+  await Promise.all(bodyPool.map(getM));if(run!==recRun)return;
+  res.slice(0,8).forEach(r=>{const bp=bodyPool.filter(b=>b!==r.f&&MC[b.n]).map(b=>({b,s:evalPair(r.f,b,r.m,MC[b.n]).s})).sort((a,b)=>b.s-a.s)[0];r.pair=bp&&bp.b.n});recShow(res)}
+function recShow(res){const t=(PZ.L[0].t||'Aa').slice(0,22);
+  $('#recGrid').innerHTML=res.slice(0,8).map((r,i)=>`<div class="recc"><div class="rech"><b>${i+1}. ${r.f.n}</b><span class="tag ${r.s>=80?'ok':r.s>=65?'warn':'bad'}">${r.s}% encaje</span></div>
+    <div class="recs" style="font-family:'${r.f.n}';font-weight:${F_w(r)}">${esc(t)}</div><small class="recsub">${CAT[r.f.cat]} · ${r.sub}</small>
+    <ul>${r.why.map(w=>`<li>${w}</li>`).join('')}</ul>${r.pair?`<small class="recpair">Para el texto 2 combina con <b>${r.pair}</b></small>`:''}
+    <div class="reca"><button class="btn pri sm" data-try="${r.f.n}" data-pair="${r.pair||''}">Probar en mi diseño</button><button class="btn sm" data-star="${r.f.n}">☆ Candidata</button></div></div>`).join('')}
+const F_w=r=>{const t=drawTargetCache||{};return r.m.dn<.24&&wBold(r.f)&&PZ.L[0].b?wBold(r.f):wReg(r.f)};let drawTargetCache=null;
+$('#pzRecBtn').onclick=recommendFonts;
+$('#pzRec').onclick=e=>{const tr=e.target.dataset.try,st=e.target.dataset.star;if(tr){PZ.act=0;pzSet(tr);if(e.target.dataset.pair&&PZ.L[1].t){PZ.L[1].f=e.target.dataset.pair;pzApply()}$('#pzStage').scrollIntoView({behavior:'smooth',block:'center'})}
+  if(st&&!PZ.cands.some(c=>c.f===st&&c.l===0)){PZ.cands.push({f:st,l:0});pzApply();toast(st+' añadida a candidatas')}};
 
 /* tabs */
 [['color','01 · Analiza tu paleta'],['insp','02 · Encuentra inspiración'],['mock','03 · Aplícala'],['lib','Tu biblioteca'],['tipo','04 · Tipografía'],['logo','05 · Revisa tu logo']].forEach(([t,e])=>{const x=document.querySelector('#tab-'+t+' > h1');if(x)x.dataset.eb=e});
